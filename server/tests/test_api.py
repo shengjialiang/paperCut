@@ -17,7 +17,7 @@ from app.inference import MockModel
 
 @pytest.fixture(autouse=True)
 def _patch_model(monkeypatch):
-    get_settings.cache_clear() if hasattr(get_settings, "cache_clear") else None
+    get_settings.cache_clear()
     app.dependency_overrides = {}
 
     def fake_load(settings):

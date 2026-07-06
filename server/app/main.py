@@ -1,4 +1,5 @@
 import os
+import re
 import uuid
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -22,10 +23,11 @@ from app.errors import (
 from app.inference import MockModel, ModelInterface, OnnxModel
 from app.logging_setup import configure_logging
 from app.preprocessing import ImageDecodeError, ImageTooSmallError
-from app.schemas import ImageSize, Question
+from app.schemas import DetectResponse, ImageSize, Question
 from app.viz import draw_boxes, encode_image_b64
 
 SERVICE_VERSION = "0.1.0"
+_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._\-]{1,128}$")
 
 
 def load_model(settings: Settings) -> tuple[ModelInterface, str]:
@@ -63,7 +65,8 @@ app.add_exception_handler(HTTPException, http_exception_handler)
 
 @app.middleware("http")
 async def request_context(request: Request, call_next):
-    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    incoming = request.headers.get("X-Request-ID", "")
+    request_id = incoming if _REQUEST_ID_RE.match(incoming) else str(uuid.uuid4())
     request.state.request_id = request_id
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
@@ -71,9 +74,9 @@ async def request_context(request: Request, call_next):
 
 
 def _check_key(
-    settings: Settings,
     x_api_key: str = Header(default="", alias="X-API-Key"),
 ) -> None:
+    settings = get_settings()
     if not verify_api_key(x_api_key, settings.api_key):
         raise HTTPException(
             status_code=401,
@@ -102,10 +105,9 @@ async def detect_endpoint(
     format: Literal["json", "image", "both"] = Form("both"),
     conf_threshold: float = Form(0.25),
     iou_threshold: float = Form(0.5),
-    x_api_key: str = Header(default="", alias="X-API-Key"),
+    auth: None = Depends(_check_key),
 ):
     settings: Settings = request.app.state.settings
-    _check_key(settings, x_api_key)
     if not (0.0 <= conf_threshold <= 1.0):
         raise HTTPException(400, detail={"code": "INVALID_PARAM", "message": "conf_threshold 必须在 0-1"})
     if not (0.0 <= iou_threshold <= 1.0):
@@ -138,7 +140,6 @@ async def detect_endpoint(
     }
 
     if format == "json":
-        from app.schemas import DetectResponse
         return DetectResponse(**base).model_dump()
 
     img = _decode_for_viz(file)
@@ -152,7 +153,6 @@ async def detect_endpoint(
         return Response(content=buf.tobytes(), media_type="image/jpeg")
 
     base["annotated_image"] = encode_image_b64(annotated)
-    from app.schemas import DetectResponse
     return DetectResponse(**base).model_dump()
 
 

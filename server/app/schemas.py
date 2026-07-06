@@ -1,5 +1,5 @@
 from typing import Literal, Optional
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class ImageSize(BaseModel):
@@ -23,6 +23,7 @@ class Question(BaseModel):
 
 
 class DetectResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
     request_id: str
     model_version: str
     image: ImageSize
