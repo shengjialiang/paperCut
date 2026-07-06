@@ -1,0 +1,31 @@
+services:
+  papercut:
+    build: ./server
+    image: papercut:latest
+    container_name: papercut
+    restart: unless-stopped
+    env_file: ./server/.env
+    volumes:
+      - ./models:/app/models:ro
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: papercut-nginx
+    restart: unless-stopped
+    depends_on:
+      papercut:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/papercut.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
