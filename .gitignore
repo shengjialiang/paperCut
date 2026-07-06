@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# 标注数据（大文件，由 DVC 或单独备份管理）
+dataset/
+*.zip
+*.tar.gz
+
+# 模型文件（生产通过 scp 推送，仓库不存）
+models/*/model.onnx
+models/*/model.pt
+
+# 临时与本地配置
+.env
+.env.local
+*.log
+logs/
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# 训练产物
+runs/
+*.pt
+*.onnx
+!models/.gitkeep
+
+# 证书
+certs/
+*.pem
+*.key
