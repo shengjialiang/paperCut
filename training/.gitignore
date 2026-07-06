@@ -1,0 +1,10 @@
+# PaddleX/PaddlePaddle runtime (heavy, ~3GB); install via `pip install -r requirements.txt` on the target machine.
+Lib/
+Scripts/
+share/
+
+# Local training outputs (regenerated per run)
+runs/
+*.pt
+*.onnx
+__pycache__/

@@ -19,6 +19,12 @@ dataset/
 *.zip
 *.tar.gz
 
+# 原始图片数据（GB 级别，不入库；新电脑需手动拷贝 trainA/ 和 testA/）
+data/
+trainA/
+trainA_200/
+testA/
+
 # 模型文件（生产通过 scp 推送，仓库不存）
 models/*/model.onnx
 models/*/model.pt
