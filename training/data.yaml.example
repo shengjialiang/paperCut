@@ -1,0 +1,7 @@
+# 复制为 dataset/data.yaml 后使用
+path: ./dataset
+train: images/train
+val: images/val
+
+names:
+  0: question
